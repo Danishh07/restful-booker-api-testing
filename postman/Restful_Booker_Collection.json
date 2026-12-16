@@ -1,0 +1,1290 @@
+{
+  "info": {
+    "_postman_id": "9f3c7d10-4e2b-4a89-b7e1-3d5c8f9a1b20",
+    "name": "RESTful Booker - API Testing Suite",
+    "description": "Beginner-to-intermediate Postman API testing collection for the public Restful Booker practice API (https://restful-booker.herokuapp.com). Run sequentially from top to bottom using the RESTful Booker Environment.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health & Authentication",
+      "description": "Verifies API availability and authentication token behavior for valid and invalid credentials.",
+      "item": [
+        {
+          "name": "A1 - Health Check (GET /ping)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Log actual response time for visibility without brittle assertions",
+                  "console.log('A1 Response time: ' + pm.response.responseTime + ' ms');",
+                  "",
+                  "// Restful Booker returns 201 Created for /ping (documented behavior)",
+                  "pm.test('Status code is 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "// Use a generous response time threshold to avoid network flakiness",
+                  "pm.test('Response time is below 5000 ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+                  "});",
+                  "",
+                  "// Verify plain text Content-Type header",
+                  "pm.test('Content-Type is text/plain', function () {",
+                  "    const contentType = pm.response.headers.get('Content-Type') || '';",
+                  "    pm.expect(contentType).to.include('text/plain');",
+                  "});",
+                  "",
+                  "// Verify exact health check response body",
+                  "pm.test('Response body is Created', function () {",
+                  "    pm.expect(pm.response.text()).to.eql('Created');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ping",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ping"
+              ]
+            },
+            "description": "Checks whether the Restful Booker API is up and running."
+          },
+          "response": []
+        },
+        {
+          "name": "A2 - Auth Valid Credentials (POST /auth)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "console.log('A2 Response time: ' + pm.response.responseTime + ' ms');",
+                  "",
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response time is below 5000 ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+                  "});",
+                  "",
+                  "pm.test('Content-Type is application/json', function () {",
+                  "    const contentType = pm.response.headers.get('Content-Type') || '';",
+                  "    pm.expect(contentType).to.include('application/json');",
+                  "});",
+                  "",
+                  "// Parse JSON and verify token structure and value",
+                  "const responseData = pm.response.json();",
+                  "",
+                  "pm.test('Response contains a non-empty string token', function () {",
+                  "    pm.expect(responseData).to.be.an('object');",
+                  "    pm.expect(responseData).to.have.property('token');",
+                  "    pm.expect(responseData.token).to.be.a('string').and.not.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth"
+              ]
+            },
+            "description": "Verifies token generation using valid environment credentials without saving the token to the environment."
+          },
+          "response": []
+        },
+        {
+          "name": "A3 - Auth Invalid Credentials (POST /auth)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "console.log('A3 Response time: ' + pm.response.responseTime + ' ms');",
+                  "",
+                  "// Observed quirk: Restful Booker returns 200 OK instead of 401 on bad credentials",
+                  "pm.test('Status code is 200 OK (API returns 200 with reason on invalid login)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response time is below 5000 ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+                  "});",
+                  "",
+                  "pm.test('Content-Type is application/json', function () {",
+                  "    const contentType = pm.response.headers.get('Content-Type') || '';",
+                  "    pm.expect(contentType).to.include('application/json');",
+                  "});",
+                  "",
+                  "const responseData = pm.response.json();",
+                  "",
+                  "pm.test('Response contains Bad credentials error reason', function () {",
+                  "    pm.expect(responseData).to.be.an('object');",
+                  "    pm.expect(responseData.reason).to.eql('Bad credentials');",
+                  "});",
+                  "",
+                  "pm.test('No token is returned for invalid credentials', function () {",
+                  "    pm.expect(responseData).to.not.have.property('token');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"wrongpassword\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth"
+              ]
+            },
+            "description": "Verifies the API error response when invalid password credentials are supplied."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Booking CRUD Lifecycle",
+      "description": "End-to-end booking lifecycle: generate token, create booking, retrieve, full update (PUT), partial update (PATCH), delete, and confirm deletion.",
+      "item": [
+        {
+          "name": "B1 - Generate Auth Token (POST /auth)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "console.log('B1 Response time: ' + pm.response.responseTime + ' ms');",
+                  "",
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response time is below 5000 ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+                  "});",
+                  "",
+                  "pm.test('Content-Type is application/json', function () {",
+                  "    const contentType = pm.response.headers.get('Content-Type') || '';",
+                  "    pm.expect(contentType).to.include('application/json');",
+                  "});",
+                  "",
+                  "const responseData = pm.response.json();",
+                  "",
+                  "pm.test('Auth token is available and non-empty', function () {",
+                  "    pm.expect(responseData.token).to.be.a('string').and.not.be.empty;",
+                  "});",
+                  "",
+                  "// Store fresh token in the environment for PUT, PATCH, and DELETE calls",
+                  "if (responseData.token) {",
+                  "    pm.environment.set('token', responseData.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth"
+              ]
+            },
+            "description": "Generates a fresh auth token for the CRUD lifecycle."
+          },
+          "response": []
+        },
+        {
+          "name": "B2 - Create Booking (POST /booking)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "console.log('B2 Response time: ' + pm.response.responseTime + ' ms');",
+                  "",
+                  "// Restful Booker returns 200 OK (not 201) when creating a booking",
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response time is below 5000 ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+                  "});",
+                  "",
+                  "pm.test('Content-Type is application/json', function () {",
+                  "    const contentType = pm.response.headers.get('Content-Type') || '';",
+                  "    pm.expect(contentType).to.include('application/json');",
+                  "});",
+                  "",
+                  "const responseData = pm.response.json();",
+                  "",
+                  "pm.test('Response contains numeric bookingid and booking object', function () {",
+                  "    pm.expect(responseData).to.be.an('object');",
+                  "    pm.expect(responseData.bookingid).to.be.a('number').and.to.be.above(0);",
+                  "    pm.expect(responseData.booking).to.be.an('object');",
+                  "});",
+                  "",
+                  "pm.test('Booking fields have expected data types', function () {",
+                  "    const b = responseData.booking;",
+                  "    pm.expect(b.firstname).to.be.a('string');",
+                  "    pm.expect(b.lastname).to.be.a('string');",
+                  "    pm.expect(b.totalprice).to.be.a('number');",
+                  "    pm.expect(b.depositpaid).to.be.a('boolean');",
+                  "    pm.expect(b.bookingdates).to.be.an('object');",
+                  "    pm.expect(b.bookingdates.checkin).to.be.a('string');",
+                  "    pm.expect(b.bookingdates.checkout).to.be.a('string');",
+                  "    pm.expect(b.additionalneeds).to.be.a('string');",
+                  "});",
+                  "",
+                  "pm.test('Created booking details match request payload', function () {",
+                  "    const b = responseData.booking;",
+                  "    pm.expect(b.firstname).to.eql('John');",
+                  "    pm.expect(b.lastname).to.eql('Doe');",
+                  "    pm.expect(b.totalprice).to.eql(150);",
+                  "    pm.expect(b.depositpaid).to.eql(true);",
+                  "    pm.expect(b.bookingdates.checkin).to.eql('2026-05-01');",
+                  "    pm.expect(b.bookingdates.checkout).to.eql('2026-05-05');",
+                  "    pm.expect(b.additionalneeds).to.eql('Breakfast');",
+                  "});",
+                  "",
+                  "// Save dynamic bookingId so we never rely on hardcoded or seeded IDs",
+                  "if (responseData.bookingid) {",
+                  "    pm.environment.set('bookingId', responseData.bookingid);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"John\",\n  \"lastname\": \"Doe\",\n  \"totalprice\": 150,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2026-05-01\",\n    \"checkout\": \"2026-05-05\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            },
+            "description": "Creates a new booking and saves the generated bookingid into the bookingId environment variable."
+          },
+          "response": []
+        },
+        {
+          "name": "B3 - Get Created Booking (GET /booking/{{bookingId}})",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "console.log('B3 Response time: ' + pm.response.responseTime + ' ms');",
+                  "",
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response time is below 5000 ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+                  "});",
+                  "",
+                  "pm.test('Content-Type is application/json', function () {",
+                  "    const contentType = pm.response.headers.get('Content-Type') || '';",
+                  "    pm.expect(contentType).to.include('application/json');",
+                  "});",
+                  "",
+                  "const b = pm.response.json();",
+                  "",
+                  "pm.test('Response contains all required booking fields with valid types', function () {",
+                  "    pm.expect(b).to.be.an('object');",
+                  "    pm.expect(b.firstname).to.be.a('string');",
+                  "    pm.expect(b.lastname).to.be.a('string');",
+                  "    pm.expect(b.totalprice).to.be.a('number');",
+                  "    pm.expect(b.depositpaid).to.be.a('boolean');",
+                  "    pm.expect(b.bookingdates).to.be.an('object');",
+                  "    pm.expect(b.bookingdates.checkin).to.be.a('string');",
+                  "    pm.expect(b.bookingdates.checkout).to.be.a('string');",
+                  "    pm.expect(b.additionalneeds).to.be.a('string');",
+                  "});",
+                  "",
+                  "pm.test('Retrieved booking details match created booking', function () {",
+                  "    pm.expect(b.firstname).to.eql('John');",
+                  "    pm.expect(b.lastname).to.eql('Doe');",
+                  "    pm.expect(b.totalprice).to.eql(150);",
+                  "    pm.expect(b.depositpaid).to.eql(true);",
+                  "    pm.expect(b.bookingdates.checkin).to.eql('2026-05-01');",
+                  "    pm.expect(b.bookingdates.checkout).to.eql('2026-05-05');",
+                  "    pm.expect(b.additionalneeds).to.eql('Breakfast');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            },
+            "description": "Retrieves the newly created booking using {{bookingId}} and verifies guest and booking details."
+          },
+          "response": []
+        },
+        {
+          "name": "B4 - Full Update Booking (PUT /booking/{{bookingId}})",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "console.log('B4 Response time: ' + pm.response.responseTime + ' ms');",
+                  "",
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response time is below 5000 ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+                  "});",
+                  "",
+                  "pm.test('Content-Type is application/json', function () {",
+                  "    const contentType = pm.response.headers.get('Content-Type') || '';",
+                  "    pm.expect(contentType).to.include('application/json');",
+                  "});",
+                  "",
+                  "const b = pm.response.json();",
+                  "",
+                  "pm.test('Updated booking fields have valid data types', function () {",
+                  "    pm.expect(b.firstname).to.be.a('string');",
+                  "    pm.expect(b.lastname).to.be.a('string');",
+                  "    pm.expect(b.totalprice).to.be.a('number');",
+                  "    pm.expect(b.depositpaid).to.be.a('boolean');",
+                  "    pm.expect(b.bookingdates).to.be.an('object');",
+                  "    pm.expect(b.bookingdates.checkin).to.be.a('string');",
+                  "    pm.expect(b.bookingdates.checkout).to.be.a('string');",
+                  "    pm.expect(b.additionalneeds).to.be.a('string');",
+                  "});",
+                  "",
+                  "// PUT replaces the entire booking resource",
+                  "pm.test('All booking fields match full PUT update payload', function () {",
+                  "    pm.expect(b.firstname).to.eql('Jane');",
+                  "    pm.expect(b.lastname).to.eql('Smith');",
+                  "    pm.expect(b.totalprice).to.eql(250);",
+                  "    pm.expect(b.depositpaid).to.eql(false);",
+                  "    pm.expect(b.bookingdates.checkin).to.eql('2026-06-01');",
+                  "    pm.expect(b.bookingdates.checkout).to.eql('2026-06-10');",
+                  "    pm.expect(b.additionalneeds).to.eql('Late Checkout');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Jane\",\n  \"lastname\": \"Smith\",\n  \"totalprice\": 250,\n  \"depositpaid\": false,\n  \"bookingdates\": {\n    \"checkin\": \"2026-06-01\",\n    \"checkout\": \"2026-06-10\"\n  },\n  \"additionalneeds\": \"Late Checkout\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            },
+            "description": "Replaces all fields of the created booking using PUT and Cookie token authentication."
+          },
+          "response": []
+        },
+        {
+          "name": "B5 - Verify Booking After PUT (GET /booking/{{bookingId}})",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "console.log('B5 Response time: ' + pm.response.responseTime + ' ms');",
+                  "",
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response time is below 5000 ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+                  "});",
+                  "",
+                  "pm.test('Content-Type is application/json', function () {",
+                  "    const contentType = pm.response.headers.get('Content-Type') || '';",
+                  "    pm.expect(contentType).to.include('application/json');",
+                  "});",
+                  "",
+                  "const b = pm.response.json();",
+                  "",
+                  "pm.test('Persisted booking reflects all updated PUT fields', function () {",
+                  "    pm.expect(b.firstname).to.eql('Jane');",
+                  "    pm.expect(b.lastname).to.eql('Smith');",
+                  "    pm.expect(b.totalprice).to.eql(250);",
+                  "    pm.expect(b.depositpaid).to.eql(false);",
+                  "    pm.expect(b.bookingdates.checkin).to.eql('2026-06-01');",
+                  "    pm.expect(b.bookingdates.checkout).to.eql('2026-06-10');",
+                  "    pm.expect(b.additionalneeds).to.eql('Late Checkout');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            },
+            "description": "Retrieves the booking after PUT to verify that all updated fields were persisted."
+          },
+          "response": []
+        },
+        {
+          "name": "B6 - Partial Update Booking (PATCH /booking/{{bookingId}})",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "console.log('B6 Response time: ' + pm.response.responseTime + ' ms');",
+                  "",
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response time is below 5000 ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+                  "});",
+                  "",
+                  "pm.test('Content-Type is application/json', function () {",
+                  "    const contentType = pm.response.headers.get('Content-Type') || '';",
+                  "    pm.expect(contentType).to.include('application/json');",
+                  "});",
+                  "",
+                  "const b = pm.response.json();",
+                  "",
+                  "// Verify only the fields sent in PATCH changed",
+                  "pm.test('Patched fields (firstname and totalprice) are updated', function () {",
+                  "    pm.expect(b.firstname).to.eql('Janet');",
+                  "    pm.expect(b.totalprice).to.eql(300);",
+                  "});",
+                  "",
+                  "// Verify all other fields remained unchanged from the PUT state",
+                  "pm.test('Unchanged fields are preserved after PATCH', function () {",
+                  "    pm.expect(b.lastname).to.eql('Smith');",
+                  "    pm.expect(b.depositpaid).to.eql(false);",
+                  "    pm.expect(b.bookingdates.checkin).to.eql('2026-06-01');",
+                  "    pm.expect(b.bookingdates.checkout).to.eql('2026-06-10');",
+                  "    pm.expect(b.additionalneeds).to.eql('Late Checkout');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Janet\",\n  \"totalprice\": 300\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            },
+            "description": "Partially updates only firstname and totalprice using PATCH and Cookie token authentication."
+          },
+          "response": []
+        },
+        {
+          "name": "B7 - Verify Booking After PATCH (GET /booking/{{bookingId}})",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "console.log('B7 Response time: ' + pm.response.responseTime + ' ms');",
+                  "",
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response time is below 5000 ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+                  "});",
+                  "",
+                  "pm.test('Content-Type is application/json', function () {",
+                  "    const contentType = pm.response.headers.get('Content-Type') || '';",
+                  "    pm.expect(contentType).to.include('application/json');",
+                  "});",
+                  "",
+                  "const b = pm.response.json();",
+                  "",
+                  "pm.test('Persisted booking confirms PATCH updates and preserved fields', function () {",
+                  "    pm.expect(b.firstname).to.eql('Janet');",
+                  "    pm.expect(b.totalprice).to.eql(300);",
+                  "    pm.expect(b.lastname).to.eql('Smith');",
+                  "    pm.expect(b.depositpaid).to.eql(false);",
+                  "    pm.expect(b.bookingdates.checkin).to.eql('2026-06-01');",
+                  "    pm.expect(b.bookingdates.checkout).to.eql('2026-06-10');",
+                  "    pm.expect(b.additionalneeds).to.eql('Late Checkout');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            },
+            "description": "Retrieves the booking after PATCH to confirm changed and unchanged fields persisted."
+          },
+          "response": []
+        },
+        {
+          "name": "B8 - Delete Created Booking (DELETE /booking/{{bookingId}})",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "console.log('B8 Response time: ' + pm.response.responseTime + ' ms');",
+                  "",
+                  "// Restful Booker returns 201 Created on successful DELETE (documented behavior)",
+                  "pm.test('Status code is 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Response time is below 5000 ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+                  "});",
+                  "",
+                  "pm.test('Content-Type is text/plain', function () {",
+                  "    const contentType = pm.response.headers.get('Content-Type') || '';",
+                  "    pm.expect(contentType).to.include('text/plain');",
+                  "});",
+                  "",
+                  "pm.test('Response body confirms deletion with Created', function () {",
+                  "    pm.expect(pm.response.text()).to.eql('Created');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            },
+            "description": "Deletes only the booking created during this collection run."
+          },
+          "response": []
+        },
+        {
+          "name": "B9 - Verify Deleted Booking Not Found (GET /booking/{{bookingId}})",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "console.log('B9 Response time: ' + pm.response.responseTime + ' ms');",
+                  "",
+                  "pm.test('Status code is 404 Not Found after deletion', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test('Response time is below 5000 ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+                  "});",
+                  "",
+                  "pm.test('Content-Type is text/plain', function () {",
+                  "    const contentType = pm.response.headers.get('Content-Type') || '';",
+                  "    pm.expect(contentType).to.include('text/plain');",
+                  "});",
+                  "",
+                  "pm.test('Response body is Not Found', function () {",
+                  "    pm.expect(pm.response.text()).to.eql('Not Found');",
+                  "});",
+                  "",
+                  "// Reset bookingId after confirming deletion",
+                  "pm.environment.set('bookingId', '');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{bookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{bookingId}}"
+              ]
+            },
+            "description": "Confirms that the deleted booking can no longer be retrieved and clears bookingId."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Negative Testing",
+      "description": "Tests non-existent IDs, invalid/missing authentication, missing required fields, and invalid input data types. Documents known API defects honestly.",
+      "item": [
+        {
+          "name": "C1 - Get Non-Existent Booking (GET /booking/99999999)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "console.log('C1 Response time: ' + pm.response.responseTime + ' ms');",
+                  "",
+                  "pm.test('Status code is 404 Not Found', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test('Response time is below 5000 ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+                  "});",
+                  "",
+                  "pm.test('Content-Type is text/plain', function () {",
+                  "    const contentType = pm.response.headers.get('Content-Type') || '';",
+                  "    pm.expect(contentType).to.include('text/plain');",
+                  "});",
+                  "",
+                  "pm.test('Response body is Not Found', function () {",
+                  "    pm.expect(pm.response.text()).to.eql('Not Found');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/booking/99999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "99999999"
+              ]
+            },
+            "description": "Verifies 404 Not Found behavior when requesting a booking ID that does not exist."
+          },
+          "response": []
+        },
+        {
+          "name": "C2 - Setup Temp Booking for Auth Tests (POST /booking)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "console.log('C2 Response time: ' + pm.response.responseTime + ' ms');",
+                  "",
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response time is below 5000 ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+                  "});",
+                  "",
+                  "pm.test('Content-Type is application/json', function () {",
+                  "    const contentType = pm.response.headers.get('Content-Type') || '';",
+                  "    pm.expect(contentType).to.include('application/json');",
+                  "});",
+                  "",
+                  "const responseData = pm.response.json();",
+                  "",
+                  "pm.test('Temporary bookingid is created for isolated auth negative tests', function () {",
+                  "    pm.expect(responseData.bookingid).to.be.a('number').and.to.be.above(0);",
+                  "});",
+                  "",
+                  "// Save tempBookingId so C3-C5 do not touch any pre-loaded seeded bookings",
+                  "if (responseData.bookingid) {",
+                  "    pm.environment.set('tempBookingId', responseData.bookingid);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Temp\",\n  \"lastname\": \"AuthCheck\",\n  \"totalprice\": 100,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2026-07-01\",\n    \"checkout\": \"2026-07-03\"\n  },\n  \"additionalneeds\": \"None\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            },
+            "description": "Creates a temporary booking solely for C3-C5 so pre-loaded bookings are never modified."
+          },
+          "response": []
+        },
+        {
+          "name": "C3 - Update Booking with Invalid Token (PUT /booking/{{tempBookingId}})",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "console.log('C3 Response time: ' + pm.response.responseTime + ' ms');",
+                  "",
+                  "// Observed behavior: Restful Booker returns 403 Forbidden (not 401) for invalid tokens",
+                  "pm.test('Status code is 403 Forbidden', function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test('Response time is below 5000 ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+                  "});",
+                  "",
+                  "pm.test('Content-Type is text/plain', function () {",
+                  "    const contentType = pm.response.headers.get('Content-Type') || '';",
+                  "    pm.expect(contentType).to.include('text/plain');",
+                  "});",
+                  "",
+                  "pm.test('Response body is Forbidden', function () {",
+                  "    pm.expect(pm.response.text()).to.eql('Forbidden');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token=invalidtoken123"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Hacker\",\n  \"lastname\": \"Test\",\n  \"totalprice\": 999,\n  \"depositpaid\": false,\n  \"bookingdates\": {\n    \"checkin\": \"2026-07-01\",\n    \"checkout\": \"2026-07-03\"\n  },\n  \"additionalneeds\": \"None\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{tempBookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{tempBookingId}}"
+              ]
+            },
+            "description": "Verifies that PUT /booking/{id} rejects an invalid Cookie token with 403 Forbidden."
+          },
+          "response": []
+        },
+        {
+          "name": "C4 - Delete Booking Without Auth Token (DELETE /booking/{{tempBookingId}})",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "console.log('C4 Response time: ' + pm.response.responseTime + ' ms');",
+                  "",
+                  "pm.test('Status code is 403 Forbidden when auth header is missing', function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test('Response time is below 5000 ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+                  "});",
+                  "",
+                  "pm.test('Content-Type is text/plain', function () {",
+                  "    const contentType = pm.response.headers.get('Content-Type') || '';",
+                  "    pm.expect(contentType).to.include('text/plain');",
+                  "});",
+                  "",
+                  "pm.test('Response body is Forbidden', function () {",
+                  "    pm.expect(pm.response.text()).to.eql('Forbidden');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{tempBookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{tempBookingId}}"
+              ]
+            },
+            "description": "Verifies that DELETE /booking/{id} rejects unauthenticated requests with 403 Forbidden."
+          },
+          "response": []
+        },
+        {
+          "name": "C5 - Cleanup Temp Booking (DELETE /booking/{{tempBookingId}})",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "console.log('C5 Response time: ' + pm.response.responseTime + ' ms');",
+                  "",
+                  "pm.test('Status code is 201 Created on cleanup deletion', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Response time is below 5000 ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+                  "});",
+                  "",
+                  "pm.test('Content-Type is text/plain', function () {",
+                  "    const contentType = pm.response.headers.get('Content-Type') || '';",
+                  "    pm.expect(contentType).to.include('text/plain');",
+                  "});",
+                  "",
+                  "pm.test('Response body is Created', function () {",
+                  "    pm.expect(pm.response.text()).to.eql('Created');",
+                  "});",
+                  "",
+                  "// Clear temporary booking ID after cleanup",
+                  "pm.environment.set('tempBookingId', '');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/booking/{{tempBookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "{{tempBookingId}}"
+              ]
+            },
+            "description": "Deletes the temporary booking created in C2 using {{token}} and clears tempBookingId."
+          },
+          "response": []
+        },
+        {
+          "name": "C6 - Delete Non-Existent Booking (DELETE /booking/99999999)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "console.log('C6 Response time: ' + pm.response.responseTime + ' ms');",
+                  "",
+                  "// Observed API quirk: deleting a non-existent ID returns 405 Method Not Allowed instead of 404",
+                  "pm.test('Status code is 405 Method Not Allowed (observed API behavior)', function () {",
+                  "    pm.response.to.have.status(405);",
+                  "});",
+                  "",
+                  "pm.test('Response time is below 5000 ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+                  "});",
+                  "",
+                  "pm.test('Content-Type is text/plain', function () {",
+                  "    const contentType = pm.response.headers.get('Content-Type') || '';",
+                  "    pm.expect(contentType).to.include('text/plain');",
+                  "});",
+                  "",
+                  "pm.test('Response body is Method Not Allowed', function () {",
+                  "    pm.expect(pm.response.text()).to.eql('Method Not Allowed');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/booking/99999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking",
+                "99999999"
+              ]
+            },
+            "description": "Verifies the observed 405 Method Not Allowed response when deleting a non-existent booking ID with a valid token."
+          },
+          "response": []
+        },
+        {
+          "name": "C7 - Create Booking with Missing Required Fields (POST /booking)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "console.log('C7 Response time: ' + pm.response.responseTime + ' ms');",
+                  "console.log('C7 Observed status: ' + pm.response.code + ' | Body: ' + pm.response.text());",
+                  "",
+                  "// Expected validation behavior: missing required fields (lastname, bookingdates) should return 400 Bad Request.",
+                  "// This test should FAIL when Restful Booker returns 500 Internal Server Error because it is detecting a known API defect.",
+                  "pm.test('Status code is 400 Bad Request (detects 500 API defect when failing)', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Response time is below 5000 ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Incomplete\",\n  \"totalprice\": 100,\n  \"depositpaid\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            },
+            "description": "Negative test sending a payload missing lastname and bookingdates. Documents the known API defect where the server returns 500 Internal Server Error instead of 400 Bad Request."
+          },
+          "response": []
+        },
+        {
+          "name": "C8 - Create Booking with Invalid Input Types (POST /booking)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "console.log('C8 Response time: ' + pm.response.responseTime + ' ms');",
+                  "console.log('C8 Observed status: ' + pm.response.code + ' | Body: ' + pm.response.text());",
+                  "",
+                  "// Expected validation behavior: invalid input type (firstname: 123) should return 400 Bad Request.",
+                  "// This test should FAIL when Restful Booker returns 500 Internal Server Error because it is detecting a known API defect.",
+                  "pm.test('Status code is 400 Bad Request (detects 500 API defect when failing)', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "",
+                  "pm.test('Response time is below 5000 ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": 123,\n  \"lastname\": \"User\",\n  \"totalprice\": 100,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2026-05-01\",\n    \"checkout\": \"2026-05-05\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/booking",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            },
+            "description": "Negative test sending firstname as an integer (123). Documents the known API defect where the server returns 500 Internal Server Error instead of 400 Bad Request."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

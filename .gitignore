@@ -1,0 +1,20 @@
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor / IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Postman local backups / temporary exports / secrets
+*.postman_environment.local.json
+.env
+.env.*
+secrets/
+
+# Node / temporary logs (not used in this project, ignored defensively)
+node_modules/
+*.log
