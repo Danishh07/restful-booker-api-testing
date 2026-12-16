@@ -31,7 +31,9 @@ Demonstrate practical QA Automation fundamentals in REST API testing:
 
 ---
 
-## Features Covered (20 Requests / 20 Test Cases)
+## Features Covered
+
+20 Postman requests covering authentication, CRUD, negative testing, verification, setup and cleanup.
 
 1. **Folder A — Health & Authentication (3 requests)**
    - Health check (`GET /ping`) verifying `201 Created`
@@ -72,15 +74,16 @@ restful-booker-api-testing/
 
 ---
 
-## How to Import into Postman (Windows)
+## How to Import into Postman
 
-1. Open the **Postman** desktop application on Windows.
-2. Click **Import** (top-left of your workspace, or press `Ctrl + O`).
-3. Click **files** (or drag and drop directly into the Import dialog) and browse to:
-   - `D:\Project\QA Automation\restful-booker-api-testing\postman\Restful_Booker_Collection.json`
-   - `D:\Project\QA Automation\restful-booker-api-testing\postman\Restful_Booker_Environment.json`
-4. Confirm both the collection (**RESTful Booker - API Testing Suite**) and the environment (**RESTful Booker Environment**) are imported.
-5. In the **top-right environment dropdown** in Postman, select **RESTful Booker Environment** (do not leave it on *No Environment*).
+1. Download or clone this project folder to your computer.
+2. Open the **Postman** desktop application.
+3. Click **Import** (top-left of your workspace, or press `Ctrl + O` on Windows / `Cmd + O` on macOS).
+4. Select or drag and drop both files from your local `restful-booker-api-testing` folder:
+   - `postman/Restful_Booker_Collection.json`
+   - `postman/Restful_Booker_Environment.json`
+5. Confirm both the collection (**RESTful Booker - API Testing Suite**) and the environment (**RESTful Booker Environment**) are imported.
+6. In the **top-right environment dropdown** in Postman, select **RESTful Booker Environment** (do not leave it on *No Environment*).
 
 ---
 
