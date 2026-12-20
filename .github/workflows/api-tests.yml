@@ -1,0 +1,41 @@
+name: API Tests
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  newman-tests:
+    name: Run RESTful Booker Newman Suites
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run main API test suite
+        run: npm run test:suite
+
+      - name: Run data-driven API test suite
+        run: npm run test:data-driven
+
+      - name: Upload Newman HTML reports
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: newman-html-reports
+          path: reports/

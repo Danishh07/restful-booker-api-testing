@@ -1,7 +1,7 @@
 # Test Plan — RESTful Booker API Testing Suite
 
 ## 1. Objective
-Verify the functional behavior, authentication flow, full booking CRUD lifecycle, and error handling of the **Restful Booker** public practice API (`https://restful-booker.herokuapp.com`) using **Postman** and JavaScript Post-response assertions.
+Verify the functional behavior, authentication flow, full booking CRUD lifecycle, JSON schema contracts, data-driven booking creation, and error handling of the **Restful Booker** public practice API (`https://restful-booker.herokuapp.com`) using **Postman**, **Newman CLI**, **Ajv**, and **GitHub Actions CI**.
 
 This project is designed as a clean, interview-ready QA Automation portfolio suite demonstrating REST API fundamentals, request chaining via environment variables, data-driven isolation from seeded records, and honest defect reporting.
 
@@ -23,10 +23,15 @@ This project is designed as a clean, interview-ready QA Automation portfolio sui
   - Invalid and missing authentication tokens (`PUT` / `DELETE` on isolated temporary booking)
   - Missing required fields and invalid field data types (`POST /booking`)
 
+- **JSON Schema Validation (Ajv):** Schema validation assertions inside `B2`, `B3`, and `DD2` verifying response structure, required keys, data types, and `YYYY-MM-DD` date formats
+- **Data-Driven Testing (`test-data/bookings.json`):** Separate collection (`postman/Restful_Booker_DataDriven_Collection.json`) executing `DD1`–`DD3` across 3 guest booking payloads with automatic cleanup
+- **Newman CLI & HTML Reporting (`newman-reporter-htmlextra`):** Automated CLI execution via `npm run test:suite` and `npm run test:data-driven`, generating HTML reports in `reports/suite-report.html` and `reports/data-driven-report.html`
+- **GitHub Actions CI:** Automated workflow (`.github/workflows/api-tests.yml`) running both Newman suites on `push`/`pull_request` to `main` and `workflow_dispatch`, uploading HTML report artifacts
+
 ### Out of Scope
 - Modifying or deleting any pre-loaded (seeded) bookings on the public API
 - Performance, load, or stress testing
-- Newman CLI, CI/CD pipelines, Docker, or Node.js automation frameworks
+- Docker containers or custom backend server hosting
 - UI integration (Playwright/Selenium) or database testing
 
 ---
@@ -38,9 +43,12 @@ This project is designed as a clean, interview-ready QA Automation portfolio sui
 | **API Under Test** | Restful Booker (Public Practice Playground API) |
 | **Base URL** | `https://restful-booker.herokuapp.com` |
 | **API Documentation** | https://restful-booker.herokuapp.com/apidoc/index.html |
-| **Testing Tool** | Postman Desktop Application (Collection Runner) |
-| **Assertion Language** | JavaScript (`pm.test`, `pm.expect` in Post-response scripts) |
-| **Collection File** | `postman/Restful_Booker_Collection.json` (20 requests across 3 folders) |
+| **Testing Tools** | Postman Desktop Application (Collection Runner) & Newman CLI (`newman`) |
+| **HTML Reporter** | `newman-reporter-htmlextra` (`reports/suite-report.html`, `reports/data-driven-report.html`) |
+| **Schema & Assertions** | JavaScript (`pm.test`, `pm.expect`) and `Ajv` JSON Schema validation |
+| **CI/CD** | GitHub Actions (`.github/workflows/api-tests.yml`) |
+| **Main Collection File** | `postman/Restful_Booker_Collection.json` (20 requests across 3 folders, 84 assertions) |
+| **Data-Driven Collection** | `postman/Restful_Booker_DataDriven_Collection.json` + `test-data/bookings.json` (3 requests × 3 iterations, 39 assertions) |
 | **Environment File** | `postman/Restful_Booker_Environment.json` |
 
 ### Environment Variables

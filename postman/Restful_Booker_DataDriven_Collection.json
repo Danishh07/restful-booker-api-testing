@@ -1,0 +1,247 @@
+{
+  "info": {
+    "_postman_id": "4c8a1f20-7b9d-4c32-9e15-6a2b8c0d3e41",
+    "name": "RESTful Booker - Data-Driven Suite",
+    "description": "Data-driven Postman collection for creating and cleaning up Restful Booker bookings across multiple datasets (test-data/bookings.json).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "DD1 - Generate Auth Token (POST /auth)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "console.log('DD1 Response time: ' + pm.response.responseTime + ' ms');",
+              "",
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response time is below 5000 ms', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+              "});",
+              "",
+              "pm.test('Content-Type is application/json', function () {",
+              "    const contentType = pm.response.headers.get('Content-Type') || '';",
+              "    pm.expect(contentType).to.include('application/json');",
+              "});",
+              "",
+              "const responseData = pm.response.json();",
+              "",
+              "pm.test('Auth token is available and non-empty', function () {",
+              "    pm.expect(responseData.token).to.be.a('string').and.not.be.empty;",
+              "});",
+              "",
+              "if (responseData.token) {",
+              "    pm.environment.set('token', responseData.token);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth"
+          ]
+        },
+        "description": "Generates an auth token so DD3 can delete the booking created in each data-driven iteration."
+      },
+      "response": []
+    },
+    {
+      "name": "DD2 - Create Booking from Test Data (POST /booking)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "console.log('DD2 Response time: ' + pm.response.responseTime + ' ms');",
+              "",
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response time is below 5000 ms', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+              "});",
+              "",
+              "pm.test('Content-Type is application/json', function () {",
+              "    const contentType = pm.response.headers.get('Content-Type') || '';",
+              "    pm.expect(contentType).to.include('application/json');",
+              "});",
+              "",
+              "const responseData = pm.response.json();",
+              "",
+              "// Verify returned booking matches the current test-data iteration values",
+              "pm.test('Created booking matches test-data iteration payload', function () {",
+              "    const b = responseData.booking;",
+              "    pm.expect(b.firstname).to.eql(pm.iterationData.get('firstname'));",
+              "    pm.expect(b.lastname).to.eql(pm.iterationData.get('lastname'));",
+              "    pm.expect(b.totalprice).to.eql(pm.iterationData.get('totalprice'));",
+              "    pm.expect(b.depositpaid).to.eql(pm.iterationData.get('depositpaid'));",
+              "    pm.expect(b.bookingdates.checkin).to.eql(pm.iterationData.get('checkin'));",
+              "    pm.expect(b.bookingdates.checkout).to.eql(pm.iterationData.get('checkout'));",
+              "    pm.expect(b.additionalneeds).to.eql(pm.iterationData.get('additionalneeds'));",
+              "});",
+              "",
+              "// Validate response structure and data types using Ajv JSON Schema",
+              "const Ajv = require('ajv');",
+              "const ajv = new Ajv({ allErrors: true });",
+              "const createBookingSchema = {",
+              "    type: 'object',",
+              "    required: ['bookingid', 'booking'],",
+              "    additionalProperties: false,",
+              "    properties: {",
+              "        bookingid: { type: 'integer', minimum: 1 },",
+              "        booking: {",
+              "            type: 'object',",
+              "            required: ['firstname', 'lastname', 'totalprice', 'depositpaid', 'bookingdates'],",
+              "            additionalProperties: false,",
+              "            properties: {",
+              "                firstname: { type: 'string', minLength: 1 },",
+              "                lastname: { type: 'string', minLength: 1 },",
+              "                totalprice: { type: 'number', minimum: 0 },",
+              "                depositpaid: { type: 'boolean' },",
+              "                bookingdates: {",
+              "                    type: 'object',",
+              "                    required: ['checkin', 'checkout'],",
+              "                    additionalProperties: false,",
+              "                    properties: {",
+              "                        checkin: { type: 'string', pattern: '^\\\\d{4}-\\\\d{2}-\\\\d{2}$' },",
+              "                        checkout: { type: 'string', pattern: '^\\\\d{4}-\\\\d{2}-\\\\d{2}$' }",
+              "                    }",
+              "                },",
+              "                additionalneeds: { type: 'string' }",
+              "            }",
+              "        }",
+              "    }",
+              "};",
+              "",
+              "pm.test('Response matches Create Booking JSON Schema (Ajv)', function () {",
+              "    const validate = ajv.compile(createBookingSchema);",
+              "    const valid = validate(responseData);",
+              "    pm.expect(valid, JSON.stringify(validate.errors)).to.be.true;",
+              "});",
+              "",
+              "// Save bookingId for cleanup in DD3",
+              "if (responseData.bookingid) {",
+              "    pm.environment.set('ddBookingId', responseData.bookingid);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstname\": \"{{firstname}}\",\n  \"lastname\": \"{{lastname}}\",\n  \"totalprice\": {{totalprice}},\n  \"depositpaid\": {{depositpaid}},\n  \"bookingdates\": {\n    \"checkin\": \"{{checkin}}\",\n    \"checkout\": \"{{checkout}}\"\n  },\n  \"additionalneeds\": \"{{additionalneeds}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/booking",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "booking"
+          ]
+        },
+        "description": "Creates a booking from iteration data variables and validates status, payload match, and Ajv JSON Schema."
+      },
+      "response": []
+    },
+    {
+      "name": "DD3 - Cleanup Created Booking (DELETE /booking/{{ddBookingId}})",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "console.log('DD3 Response time: ' + pm.response.responseTime + ' ms');",
+              "",
+              "pm.test('Status code is 201 Created', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test('Response time is below 5000 ms', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+              "});",
+              "",
+              "pm.test('Content-Type is text/plain', function () {",
+              "    const contentType = pm.response.headers.get('Content-Type') || '';",
+              "    pm.expect(contentType).to.include('text/plain');",
+              "});",
+              "",
+              "pm.test('Response body confirms deletion with Created', function () {",
+              "    pm.expect(pm.response.text()).to.eql('Created');",
+              "});",
+              "",
+              "// Clear ddBookingId after cleanup",
+              "pm.environment.set('ddBookingId', '');"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Cookie",
+            "value": "token={{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/booking/{{ddBookingId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "booking",
+            "{{ddBookingId}}"
+          ]
+        },
+        "description": "Deletes the booking created in DD2 using Cookie token authentication."
+      },
+      "response": []
+    }
+  ]
+}

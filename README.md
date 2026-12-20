@@ -1,6 +1,8 @@
 # RESTful Booker – API Testing Suite
 
-A beginner-to-intermediate REST API testing portfolio project built with **Postman** and **JavaScript** Post-response assertions, targeting the public **Restful Booker** playground API.
+[![API Tests](https://github.com/Danishh07/restful-booker-api-testing/actions/workflows/api-tests.yml/badge.svg)](https://github.com/Danishh07/restful-booker-api-testing/actions/workflows/api-tests.yml)
+
+An automated REST API testing suite built with **Postman**, **Newman CLI**, **Ajv** JSON Schema validation, and **JavaScript** Post-response assertions, targeting the public **Restful Booker** playground API.
 
 > [!IMPORTANT]
 > **Practice API Disclaimer:** This suite tests [Restful Booker](https://restful-booker.herokuapp.com/), a free public **practice API** created by Mark Winteringham for learning API testing. It is **not** a real production booking backend, intentionally includes API quirks/bugs for exploration, and **resets its sample data every 10 minutes**.
@@ -24,9 +26,11 @@ Demonstrate practical QA Automation fundamentals in REST API testing:
 ---
 
 ## Tech Stack
-- **API Client & Runner:** Postman Desktop Application (Collection Runner)
-- **Test Assertions:** JavaScript (Postman Post-response scripts)
-- **Data Format:** JSON
+- **API Client & Runners:** Postman Desktop Application (Collection Runner) & Newman CLI (`newman`)
+- **HTML Reporting:** `newman-reporter-htmlextra`
+- **Assertions & Schema Validation:** JavaScript (`pm.test`, `pm.expect`) & Ajv JSON Schema
+- **Data-Driven Inputs:** JSON (`test-data/bookings.json`)
+- **CI/CD:** GitHub Actions (`.github/workflows/api-tests.yml`)
 - **Documentation:** Markdown (`Test_Plan.md`, `API_Test_Cases.md`, `Execution_Report.md`)
 
 ---
@@ -61,13 +65,21 @@ Demonstrate practical QA Automation fundamentals in REST API testing:
 
 ```text
 restful-booker-api-testing/
+├── .github/
+│   └── workflows/
+│       └── api-tests.yml
 ├── postman/
 │   ├── Restful_Booker_Collection.json
+│   ├── Restful_Booker_DataDriven_Collection.json
 │   └── Restful_Booker_Environment.json
+├── test-data/
+│   └── bookings.json
 ├── documentation/
 │   ├── Test_Plan.md
 │   ├── API_Test_Cases.md
 │   └── Execution_Report.md
+├── package.json
+├── package-lock.json
 ├── .gitignore
 └── README.md
 ```
@@ -111,15 +123,44 @@ restful-booker-api-testing/
 
 ---
 
-## Actual Execution Summary (Postman Desktop Collection Runner)
+## How to Run via Newman CLI
 
-- **Execution Status:** Executed sequentially (`A1` → `C8`) in Postman Desktop Collection Runner (`2026-12-17`)
-- **Requests:** **20 / 20 executed** — **18 passed** (`A1–A3`, `B1–B9`, `C1–C6`), **2 failed** (`C7`, `C8`)
-- **Assertions:** **80 / 82 passed**, **2 failed** (response-time assertions passed on all 20 requests; both HTTP status assertions in `C7` and `C8` failed as expected when detecting `500` defects)
-- **Cleanup:** Both the main CRUD booking (`B8`/`B9`) and temporary negative-test booking (`C5`) were deleted cleanly with no pre-loaded bookings altered
-- **Reproduced API Validation Defects:**
-  - `C7` (missing `lastname` and `bookingdates` on `POST /booking`): expected `400 Bad Request`, actual `500 Internal Server Error`
-  - `C8` (numeric `firstname: 123` on `POST /booking`): expected `400 Bad Request`, actual `500 Internal Server Error`
+1. Install Node.js dependencies from the project root:
+   ```bash
+   npm install
+   ```
+2. Run the main 20-request test suite (generates `reports/suite-report.html` and uses `--suppress-exit-code` so the 2 known API defects `C7` and `C8` still allow HTML report generation):
+   ```bash
+   npm run test:suite
+   ```
+3. Run the 3-iteration data-driven suite using `test-data/bookings.json` (generates `reports/data-driven-report.html`):
+   ```bash
+   npm run test:data-driven
+   ```
+
+---
+
+## Actual Execution Summary (Postman & Newman Suites)
+
+- **Main Suite (`Restful_Booker_Collection.json` + Ajv JSON Schema):**
+  - **Requests:** **20 / 20 executed** — **18 passed** (`A1–A3`, `B1–B9`, `C1–C6`), **2 failed** (`C7`, `C8`)
+  - **Assertions (including Ajv JSON Schema checks in `B2` & `B3`):** **84 total** — **82 passed**, **2 failed** (response-time assertions passed on all 20 requests; HTTP status assertions in `C7` and `C8` failed as expected when detecting `500` defects)
+  - **Cleanup:** Both the main CRUD booking (`B8`/`B9`) and temporary negative-test booking (`C5`) were deleted cleanly with no pre-loaded bookings altered
+  - **Reproduced API Validation Defects:**
+    - `C7` (missing `lastname` and `bookingdates` on `POST /booking`): expected `400 Bad Request`, actual `500 Internal Server Error`
+    - `C8` (numeric `firstname: 123` on `POST /booking`): expected `400 Bad Request`, actual `500 Internal Server Error`
+- **Data-Driven Suite (`Restful_Booker_DataDriven_Collection.json` + `test-data/bookings.json`):**
+  - **Iterations:** **3 / 3 executed** (`DD1`–`DD3` per iteration: token generation, booking creation + payload match + Ajv JSON Schema validation, and cleanup deletion)
+  - **Assertions:** **39 / 39 passed** (13 assertions per iteration × 3 iterations)
+
+---
+
+## Reports & Visual Proof
+
+HTML reports are generated locally into `reports/` (gitignored) and uploaded in GitHub Actions as the `newman-html-reports` artifact. Visual report captures:
+
+- **Main Suite HTML Report:** `docs/images/suite-report.png`
+- **Data-Driven Suite HTML Report:** `docs/images/data-driven-report.png`
 
 ---
 

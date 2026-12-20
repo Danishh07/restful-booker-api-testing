@@ -15,6 +15,7 @@ desktop.ini
 .env.*
 secrets/
 
-# Node / temporary logs (not used in this project, ignored defensively)
+# Node / temporary logs / test reports
 node_modules/
+reports/
 *.log

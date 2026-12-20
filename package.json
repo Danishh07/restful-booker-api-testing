@@ -1,0 +1,14 @@
+{
+  "name": "restful-booker-api-testing",
+  "version": "1.0.0",
+  "description": "RESTful Booker API Testing Suite using Postman and Newman",
+  "private": true,
+  "scripts": {
+    "test:suite": "newman run postman/Restful_Booker_Collection.json -e postman/Restful_Booker_Environment.json -r \"cli,htmlextra\" --reporter-htmlextra-export reports/suite-report.html --suppress-exit-code",
+    "test:data-driven": "newman run postman/Restful_Booker_DataDriven_Collection.json -e postman/Restful_Booker_Environment.json -d test-data/bookings.json -r \"cli,htmlextra\" --reporter-htmlextra-export reports/data-driven-report.html"
+  },
+  "devDependencies": {
+    "newman": "^6.2.3",
+    "newman-reporter-htmlextra": "^1.23.1"
+  }
+}
