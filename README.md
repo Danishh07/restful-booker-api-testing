@@ -78,6 +78,10 @@ restful-booker-api-testing/
 │   ├── Test_Plan.md
 │   ├── API_Test_Cases.md
 │   └── Execution_Report.md
+├── docs/
+│   └── images/
+│       ├── data-driven-report.png
+│       └── suite-report.png
 ├── package.json
 ├── package-lock.json
 ├── .gitignore
@@ -157,10 +161,17 @@ restful-booker-api-testing/
 
 ## Reports & Visual Proof
 
-HTML reports are generated locally into `reports/` (gitignored) and uploaded in GitHub Actions as the `newman-html-reports` artifact. Visual report captures:
+HTML reports are generated locally into `reports/` (gitignored) and uploaded in GitHub Actions as the `newman-html-reports` artifact.
 
-- **Main Suite HTML Report:** `docs/images/suite-report.png`
-- **Data-Driven Suite HTML Report:** `docs/images/data-driven-report.png`
+### Main Suite HTML Report (20 Requests | 84 Assertions)
+
+![Main Suite HTML Report](docs/images/suite-report.png)
+
+> **Note:** The 2 failed assertions (`C7`, `C8`) intentionally surface known Restful Booker API validation defects (HTTP `500` returned instead of `400`).
+
+### Data-Driven Suite HTML Report (3 Iterations | 39/39 Passed)
+
+![Data-Driven Suite HTML Report](docs/images/data-driven-report.png)
 
 ---
 
